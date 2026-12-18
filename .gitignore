@@ -1,0 +1,26 @@
+# Local builds and test output
+/bin/
+/dist/
+/cxm
+*.zip
+*.test
+/coverage.out
+/coverage.html
+/BUILD-REPORT.txt
+
+# Private account data and local settings
+/.dev/
+.codex-manager/
+.codex/
+auth.json
+.env
+.env.*
+!.env.example
+/config.yaml
+/accounts/
+/runtime/
+
+# Editor and OS files
+.DS_Store
+.idea/
+.vscode/

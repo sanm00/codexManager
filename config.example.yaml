@@ -1,0 +1,16 @@
+version: 1
+codex:
+  binary: codex
+global:
+  default_account: personal
+  max_concurrency: 6
+  interactive_select: true
+accounts:
+  - name: personal
+    description: 个人开发
+    enabled: true
+    max_concurrency: 3
+  - name: work
+    description: 工作开发
+    enabled: true
+    max_concurrency: 3
