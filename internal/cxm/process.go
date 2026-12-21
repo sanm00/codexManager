@@ -16,6 +16,7 @@ import (
 )
 
 type Instance struct {
+	TaskID     string    `json:"task_id,omitempty"`
 	ID         string    `json:"id"`
 	PID        int       `json:"pid"`
 	ManagerPID int       `json:"manager_pid"`
@@ -121,7 +122,7 @@ func checkCapacity(c Config, a Account, mode string, rs []Instance) error {
 	total, n := 0, 0
 	for _, r := range rs {
 		if r.Account == a.Name && (auth || r.auth()) {
-			return fmt.Errorf("Account %s is busy.", a.Name)
+			return problem("account_busy", "Account %s is busy.", a.Name)
 		}
 		if !r.auth() {
 			total++
@@ -134,17 +135,22 @@ func checkCapacity(c Config, a Account, mode string, rs []Instance) error {
 		return nil
 	}
 	if total >= c.Global.MaxConcurrency {
-		return fmt.Errorf("Global concurrency limit reached (%d/%d).", total, c.Global.MaxConcurrency)
+		return problem("global_limit_reached", "Global concurrency limit reached (%d/%d).", total, c.Global.MaxConcurrency)
 	}
 	if n >= a.MaxConcurrency {
-		return fmt.Errorf("Account %s has reached its concurrency limit (%d/%d).", a.Name, n, a.MaxConcurrency)
+		return problem("account_limit_reached", "Account %s has reached its concurrency limit (%d/%d).", a.Name, n, a.MaxConcurrency)
 	}
 	return nil
 }
 
 // Launch, register and acquire a per-instance lifetime lock within one
 // registry transaction, so separate manager processes cannot overbook.
-func (s Store) launch(name, mode string, args []string) error {
+func (s Store) launch(events eventStream, name, mode string, args []string) (result error) {
+	task := os.Getenv("CXM_TASK_ID")
+	if task != "" && !accountName.MatchString(task) {
+		return problem("invalid_argument", "Use a short alphanumeric task ID with optional dashes or underscores.")
+	}
+
 	var r Instance
 	var l *fileLock
 	var cmd *exec.Cmd
@@ -176,7 +182,7 @@ func (s Store) launch(name, mode string, args []string) error {
 		}
 		cmd, e = command(c.Codex.Binary, s.home(name), mode, args)
 		if e != nil {
-			return e
+			return coded("invalid_argument", e)
 		}
 		if mode == "exec" {
 			stderr = &execStderr{
@@ -191,7 +197,7 @@ func (s Store) launch(name, mode string, args []string) error {
 		if e != nil {
 			return e
 		}
-		r = Instance{ID: id(), Account: name, Mode: mode, ManagerPID: os.Getpid(), WorkDir: cwd, Started: time.Now()}
+		r = Instance{ID: id(), TaskID: task, Account: name, Mode: mode, ManagerPID: os.Getpid(), WorkDir: cwd, Started: time.Now()}
 		l, e = lock(s.path(r, ".lock"), true)
 		if e != nil {
 			return e
@@ -200,7 +206,11 @@ func (s Store) launch(name, mode string, args []string) error {
 		if e = cmd.Start(); e != nil {
 			l.close()
 			s.cleanup(r)
-			return s.startError(c.Codex.Binary, e)
+			code := "launch_failed"
+			if errors.Is(e, exec.ErrNotFound) || errors.Is(e, os.ErrNotExist) {
+				code = "codex_not_found"
+			}
+			return coded(code, s.startError(c.Codex.Binary, e))
 		}
 		r.PID = cmd.Process.Pid
 		r.Identity = identity(r.PID)
@@ -216,6 +226,8 @@ func (s Store) launch(name, mode string, args []string) error {
 	if e != nil {
 		return e
 	}
+	events.send("started", r.public())
+	defer func() { events.send("exited", fields{"id": r.ID, "task_id": r.TaskID, "exit_code": exitCode(result)}) }()
 	defer func() {
 		// The registry lock serializes cleanup with ps/start/stop.
 		if e := s.transaction(func() error { s.cleanup(r); l.close(); return nil }); e != nil {
@@ -271,23 +283,21 @@ func (s Store) launch(name, mode string, args []string) error {
 		}
 	}
 }
-func (s Store) stop(pid int) error {
-	var selected Instance
+func (s Store) stop(key string, selected *Instance) error {
 	e := s.transaction(func() error {
 		rs, e := s.instances()
 		if e != nil {
 			return e
 		}
-		for _, r := range rs {
-			if r.PID == pid {
-				if r.Orphan {
-					return errors.New("cxm cannot stop this process because its manager has exited.\nVerify the process identity before stopping it manually.")
-				}
-				selected = r
-				return atomicWrite(s.path(r, ".stop"), []byte("stop\n"))
-			}
+		r, e := resolveInstance(rs, key)
+		if e != nil {
+			return e
 		}
-		return fmt.Errorf("cxm is not managing PID %d.\nRun `%s` and choose a number from the PID column.", pid, s.cli("ps"))
+		if r.Orphan {
+			return problem("instance_orphaned", "cxm cannot stop this process because its manager has exited. Verify the process identity manually.")
+		}
+		*selected = r
+		return atomicWrite(s.path(r, ".stop"), []byte("stop\n"))
 	})
 	if e != nil {
 		return e
@@ -305,7 +315,7 @@ func (s Store) stop(pid int) error {
 				if r.ID == selected.ID {
 					exists = true
 					if r.Orphan {
-						return errors.New("The manager has exited.\nVerify the process identity before stopping it manually.")
+						return problem("instance_orphaned", "The manager has exited.\nVerify the process identity before stopping it manually.")
 					}
 				}
 			}
@@ -319,5 +329,5 @@ func (s Store) stop(pid int) error {
 		}
 		time.Sleep(200 * time.Millisecond)
 	}
-	return errors.New("Could not confirm process exit within 8 seconds of the stop request.\nRun `cxm ps` to check the process status.")
+	return problem("stop_timeout", "Could not confirm process exit within 8 seconds of the stop request.\nRun `cxm ps` to check the process status.")
 }

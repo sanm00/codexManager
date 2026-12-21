@@ -1,6 +1,6 @@
 # Codex Manager CLI (cxm)
 
-[![cxm v0.1.2](https://img.shields.io/badge/cxm-v0.1.2-2563EB)](CHANGELOG.md)
+[![cxm v0.2.0](https://img.shields.io/badge/cxm-v0.2.0-2563EB)](CHANGELOG.md)
 [![Go 1.23+](https://img.shields.io/badge/Go-1.23%2B-007D9C?logo=go&logoColor=white)](go.mod)
 [![macOS amd64 / arm64](https://img.shields.io/badge/macOS-amd64%20%2F%20arm64-333333?logo=apple&logoColor=white)](Makefile)
 [![Linux amd64 / arm64](https://img.shields.io/badge/Linux-amd64%20%2F%20arm64-555555?logo=linux&logoColor=white)](Makefile)
@@ -13,6 +13,10 @@
 cxm 使用 Go 编写。登录、模型调用、会话、权限和终端交互仍由官方 Codex CLI 处理。cxm 不调用非官方接口、不代理或重放请求，也不会自动切换账号来绕过服务端配额。
 
 [快速开始](#5-分钟快速开始) · [命令](#命令) · [配置示例](config.example.yaml) · [变更记录](CHANGELOG.md) · [参与开发](CONTRIBUTING.md) · [安全报告](SECURITY.md)
+
+[下载发行版](https://github.com/sanm00/codexManager/releases/latest) · [Agent 接口](docs/agent.md)
+
+直接运行 `cxm stop` 选择要停止的实例，或运行 `cxm remove` 选择账号并确认移除。脚本使用完整实例 ID，非交互移除须指定账号并传入 `--yes`。用 `cxm accounts --json` 查看容量，`cxm ps --json` 查询进程。
 
 ## 安装
 
@@ -111,7 +115,7 @@ Run this command to create it.
 |---|---|
 | `cxm init` | 建立管理目录和默认配置；重复执行不覆盖 |
 | `cxm add NAME` | 添加账号、初始化独立 config.toml |
-| `cxm remove NAME` | 删除账号登记，默认保留本地数据 |
+| `cxm remove [NAME]` | 删除账号登记，默认保留本地数据 |
 | `cxm rm NAME --purge --yes` | 删除账号及本地数据，不再询问确认 |
 | `cxm login NAME [-- FLAGS]` | 官方登录或状态查询 |
 | `cxm logout NAME` | 官方退出 |
@@ -120,7 +124,7 @@ Run this command to create it.
 | `cxm run [-a NAME] [-- ARGS]` | 交互式 Codex 或原生子命令 |
 | `cxm exec [-a NAME] [-- ARGS]` | 非交互式 Codex exec |
 | `cxm ps` | 已登记的 PID、manager PID、账号、模式、状态、运行时长、目录 |
-| `cxm stop PID` | 请求所属 manager 终止实际子进程并确认退出 |
+| `cxm stop [PID/ID]` | 请求所属 manager 终止实际子进程并确认退出 |
 | `cxm --version` | 查看版本 |
 | `cxm completion zsh` | Cobra 自动生成 shell 补全脚本 |
 

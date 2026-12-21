@@ -199,7 +199,7 @@ PY
 "$CXM" logout personal
 [[ ! -f "$CM_HOME/accounts/personal/auth.json" && -f "$CM_HOME/accounts/work/auth.json" ]]
 # Remove default work account without deleting credentials, then re-add.
-printf 'n\n' | "$CXM" remove work --purge
+if "$CXM" remove work --purge </dev/null; then exit 1; fi
 [[ -f "$CM_HOME/accounts/work/auth.json" ]]
 "$CXM" remove work --yes
 [[ -f "$CM_HOME/accounts/work/auth.json" ]]

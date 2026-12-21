@@ -126,14 +126,14 @@ func TestRemoveConfirmationAndAlias(t *testing.T) {
 		return root.Execute()
 	}
 	for _, input := range []string{"n\n", "\n", "", "y", "yes"} {
-		if err := run(input, "remove", "personal", "--purge"); err != nil {
-			t.Fatal(err)
+		if err := run(input, "remove", "personal", "--purge"); err == nil {
+			t.Fatal("expected noninteractive refusal")
 		}
 		if _, err := os.Stat(s.home("personal")); err != nil {
 			t.Fatalf("input %q did not cancel: %v", input, err)
 		}
 	}
-	if err := run("yes\n", "rm", "personal", "--purge"); err != nil {
+	if err := run("", "rm", "personal", "--purge", "--yes"); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat(s.home("personal")); !errors.Is(err, os.ErrNotExist) {

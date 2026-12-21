@@ -38,7 +38,7 @@ func TestAccountLifecycle(t *testing.T) {
 	run("use", "work")
 	run("init")
 	out := run("accounts")
-	if !strings.Contains(strings.Join(strings.Fields(out), " "), "work true true absent 0/2 Team") {
+	if !strings.Contains(strings.Join(strings.Fields(out), " "), "work true true absent 0/2 2 Team") {
 		t.Fatalf("expected work to remain the default after init:\n%s", out)
 	}
 	for _, args := range [][]string{

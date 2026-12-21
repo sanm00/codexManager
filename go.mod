@@ -1,4 +1,4 @@
-module github.com/local-tools/codex-manager
+module github.com/sanm00/codexManager
 
 go 1.23.0
 

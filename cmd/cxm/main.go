@@ -3,7 +3,7 @@ package main
 import (
 	"os"
 
-	"github.com/local-tools/codex-manager/internal/cxm"
+	"github.com/sanm00/codexManager/internal/cxm"
 )
 
 func main() { os.Exit(cxm.Execute()) }

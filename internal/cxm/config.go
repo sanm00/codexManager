@@ -142,6 +142,13 @@ func (s Store) prepare() error {
 	return nil
 }
 func (s Store) load() (Config, error) {
+	c, e := s.readConfig()
+	if errors.Is(e, os.ErrNotExist) {
+		return c, coded("config_not_found", e)
+	}
+	return c, coded("config_invalid", e)
+}
+func (s Store) readConfig() (Config, error) {
 	var c Config
 	if e := private(s.configPath(), false); e != nil {
 		return c, s.configReadError(e)

@@ -51,3 +51,7 @@ make check
 3. 在 Linux 和 macOS 运行 `make check`。在可用的真实终端中检查账号选择和取消，记录未验证的场景。
 4. 运行 `make dist`。在 `dist/` 中运行 `sha256sum -c SHA256SUMS` 或 `shasum -a 256 -c SHA256SUMS`，并在本机确认相应二进制的 `--version`。
 5. 仅选取校验清单中列出的四个二进制、`THIRD_PARTY_NOTICES.txt` 和 `SHA256SUMS`，随版本说明和所需许可声明一起分发。校验和用于发现文件损坏，校验清单本身也需来自可信渠道。
+
+### 标签发布流程
+
+将版本写入 Makefile、CHANGELOG 和 README。确认 main 的 CI 成功后，给同一提交创建并推送单个带注释的 `vX.Y.Z` 标签。标签必须和 Makefile 一致。CI 重新运行完整检查，生成 GitHub Release 草稿。下载草稿中全部六个文件，校验 SHA256SUMS、版本和平台，核对标签指向的提交后发布。若发布失败，先检查现有草稿与日志，禁止移动已发布标签。

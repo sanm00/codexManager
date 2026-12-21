@@ -1,6 +1,6 @@
 # Codex Manager CLI (cxm)
 
-[![cxm v0.1.2](https://img.shields.io/badge/cxm-v0.1.2-2563EB)](CHANGELOG.md)
+[![cxm v0.2.0](https://img.shields.io/badge/cxm-v0.2.0-2563EB)](CHANGELOG.md)
 [![Go 1.23+](https://img.shields.io/badge/Go-1.23%2B-007D9C?logo=go&logoColor=white)](go.mod)
 [![macOS amd64 / arm64](https://img.shields.io/badge/macOS-amd64%20%2F%20arm64-333333?logo=apple&logoColor=white)](Makefile)
 [![Linux amd64 / arm64](https://img.shields.io/badge/Linux-amd64%20%2F%20arm64-555555?logo=linux&logoColor=white)](Makefile)
@@ -13,6 +13,10 @@
 cxm is a small Go wrapper around the official Codex CLI. Codex handles sign-in, model requests, sessions, permissions, and terminal interaction. cxm never calls unofficial APIs, proxies or replays requests, or switches accounts automatically to bypass service quotas.
 
 [Quick start](#five-minute-quick-start) · [Commands](#commands) · [Example configuration](config.example.yaml) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+
+[Releases](https://github.com/sanm00/codexManager/releases/latest) · [Agent API](docs/agent.md)
+
+Run `cxm stop` or `cxm remove` in a terminal to select a process or account. Scripts should supply the full instance ID for stop, or a name and `--yes` for removal. Use `cxm accounts --json` and `cxm ps --json` for capacity and process data. Put Codex flags after `--`.
 
 ## Installation
 
@@ -118,7 +122,7 @@ For example, if `work` is your default account, run `cxm login work`. If you sta
 | --- | --- |
 | `cxm init` | Create the manager directory and configuration, preserving any existing configuration. |
 | `cxm add NAME` | Register an account and initialize its own `config.toml`. |
-| `cxm remove NAME` | Unregister an account and keep its local data. |
+| `cxm remove [NAME]` | Unregister an account and keep its local data. |
 | `cxm rm NAME --purge --yes` | Permanently delete the account's local data and registration without prompting. |
 | `cxm login NAME [-- FLAGS]` | Sign in or check status through Codex. |
 | `cxm logout NAME` | Sign out through Codex. |
@@ -127,7 +131,7 @@ For example, if `work` is your default account, run `cxm login work`. If you sta
 | `cxm run [-a NAME] [-- ARGS]` | Start interactive Codex or run a native subcommand. |
 | `cxm exec [-a NAME] [-- ARGS]` | Run a non-interactive Codex task. |
 | `cxm ps` | Show child and manager PIDs, account, mode, status, uptime, and working directory. |
-| `cxm stop PID` | Ask the owning manager to stop the child and confirm its exit. |
+| `cxm stop [PID/ID]` | Ask the owning manager to stop the child and confirm its exit. |
 | `cxm --version` | Print the version. |
 | `cxm completion zsh` | Generate a Zsh completion script with Cobra. |
 

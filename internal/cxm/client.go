@@ -9,7 +9,7 @@ import (
 
 func childEnv(environ []string, home string) []string {
 	excluded := map[string]bool{
-		"CXM_DEV_HOME": true, "CODEX_HOME": true,
+		"CXM_EVENT_FD": true, "CXM_TASK_ID": true, "CXM_DEV_HOME": true, "CODEX_HOME": true,
 		"OPENAI_API_KEY": true, "CODEX_API_KEY": true, "CODEX_ACCESS_TOKEN": true,
 		"OPENAI_IDENTITY_TOKEN_FILE": true, "OPENAI_IDENTITY_PROVIDER_ID": true,
 	}

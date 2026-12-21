@@ -26,7 +26,7 @@ func (s Store) removableConfig(name string) (Config, error) {
 	}
 	for _, r := range records {
 		if r.Account == name {
-			return c, fmt.Errorf("Cannot remove account %s while it is in use (PID %d).\nClose all sessions for this account and try again.", name, r.PID)
+			return c, problem("account_busy", "Cannot remove account %s while it is in use (PID %d).\nClose all sessions for this account and try again.", name, r.PID)
 		}
 	}
 	return c, nil
@@ -98,18 +98,24 @@ func (s Store) removeAccount(name string, purge bool) error {
 func newRemoveCommand(store func() (Store, error)) *cobra.Command {
 	var purge, yes bool
 	cmd := &cobra.Command{
-		Use:     "remove NAME",
+		Use:     "remove [NAME]",
 		Aliases: []string{"rm"},
 		Short:   "Remove an account and keep its local data by default",
-		Args:    requireArgument,
+		Args:    maxOne,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			name := args[0]
-			if !accountName.MatchString(name) {
-				return errAccountName
-			}
 			s, err := store()
 			if err != nil {
 				return err
+			}
+			name, err := s.choose(cmd, args, true)
+			if err != nil {
+				return err
+			}
+			if !accountName.MatchString(name) {
+				return errAccountName
+			}
+			if !yes && !interactive(cmd) {
+				return problem("confirmation_required", "Pass --yes to confirm removal without a terminal.")
 			}
 			if !yes {
 				// Check before prompting, then recheck under lock at commit.
@@ -134,6 +140,9 @@ func newRemoveCommand(store func() (Store, error)) *cobra.Command {
 			}
 			if err := s.removeAccount(name, purge); err != nil {
 				return err
+			}
+			if machine(cmd) {
+				return reply(cmd, fields{"name": name, "removed": true, "purged": purge}, nil)
 			}
 			if purge {
 				fmt.Fprintf(cmd.OutOrStdout(), "Removed account %s and its local data.\n", name)

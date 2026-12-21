@@ -1,7 +1,7 @@
 GO ?= go
-VERSION ?= 0.1.2
+VERSION ?= 0.2.0
 PREFIX ?= $(HOME)/.local
-LDFLAGS = -s -w -X github.com/local-tools/codex-manager/internal/cxm.Version=$(VERSION)
+LDFLAGS = -s -w -X github.com/sanm00/codexManager/internal/cxm.Version=$(VERSION)
 PLATFORMS := darwin/arm64 darwin/amd64 linux/arm64 linux/amd64
 DIST_FILES := $(addprefix cxm-,$(subst /,-,$(PLATFORMS))) THIRD_PARTY_NOTICES.txt
 
@@ -26,6 +26,7 @@ vet:
 	$(GO) vet ./...
 integration: build
 	bash scripts/integration.sh "$(CURDIR)/bin/cxm"
+	python3 scripts/api_test.py "$(CURDIR)/bin/cxm"
 check: fmt-check scripts-check modules test vet integration
 install: build
 	install -d "$(DESTDIR)$(PREFIX)/bin"

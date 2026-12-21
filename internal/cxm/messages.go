@@ -81,7 +81,7 @@ func (s Store) startError(binary string, err error) error {
 }
 
 func (s Store) disabledAccount(name string) error {
-	return fmt.Errorf("Account %s is disabled.\nRun `%s` to see other accounts, or set enabled to true for this account in %s.", name, s.cli("accounts"), s.configPath())
+	return problem("account_disabled", "Account %s is disabled.\nRun `%s` to see other accounts, or set enabled to true for this account in %s.", name, s.cli("accounts"), s.configPath())
 }
 
 var errAccountName = errors.New("Invalid account name.\nUse 1 to 64 ASCII letters, digits, underscores or hyphens. Start with a letter or digit, as in personal.")
@@ -92,7 +92,7 @@ func usagePath(cmd *cobra.Command) string {
 
 func noArguments(cmd *cobra.Command, args []string) error {
 	if len(args) != 0 {
-		return fmt.Errorf("This command takes no arguments.\nRun %s --help to see how to use it.", usagePath(cmd))
+		return problem("invalid_argument", "This command takes no arguments.\nRun %s --help to see how to use it.", usagePath(cmd))
 	}
 	return nil
 }
@@ -100,7 +100,7 @@ func noArguments(cmd *cobra.Command, args []string) error {
 func (s Store) lookupAccount(c Config, name string) (Account, error) {
 	a, err := c.account(name)
 	if err != nil {
-		return Account{}, fmt.Errorf("%w\nRun this command to list account names.\n  %s", err, s.cli("accounts"))
+		return Account{}, problem("account_not_found", "%w\nRun this command to list account names.\n  %s", err, s.cli("accounts"))
 	}
 	return a, nil
 }
@@ -111,10 +111,10 @@ func requireArgument(cmd *cobra.Command, args []string) error {
 		if cmd.Name() == "stop" {
 			what = "process ID (PID)"
 		}
-		return fmt.Errorf("Missing %s.\nUsage: %s", what, strings.Replace(cmd.UseLine(), cmd.CommandPath(), usagePath(cmd), 1))
+		return problem("invalid_argument", "Missing %s.\nUsage: %s", what, strings.Replace(cmd.UseLine(), cmd.CommandPath(), usagePath(cmd), 1))
 	}
 	if len(args) > 1 && cmd.Name() != "login" && cmd.Name() != "logout" {
-		return fmt.Errorf("Too many arguments.\nUsage: %s", strings.Replace(cmd.UseLine(), cmd.CommandPath(), usagePath(cmd), 1))
+		return problem("invalid_argument", "Too many arguments.\nUsage: %s", strings.Replace(cmd.UseLine(), cmd.CommandPath(), usagePath(cmd), 1))
 	}
 	return nil
 }

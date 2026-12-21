@@ -12,6 +12,8 @@ type option struct {
 	account   Account
 	running   int
 	isDefault bool
+	available int
+	auth      string
 }
 type selector struct {
 	options  []option
@@ -57,7 +59,7 @@ func (m selector) View() string {
 		if o.isDefault {
 			def = " (default)"
 		}
-		fmt.Fprintf(&b, "%s%s%s  [%d/%d]  %s\n", pointer, o.account.Name, def, o.running, o.account.MaxConcurrency, o.account.Description)
+		fmt.Fprintf(&b, "%s%s%s  [%d/%d]  %d available  auth: %s  %s\n", pointer, o.account.Name, def, o.running, o.account.MaxConcurrency, o.available, o.auth, o.account.Description)
 	}
 	b.WriteString("\n↑/↓ or j/k to select   Enter to launch   Esc/q to cancel\n")
 	return b.String()
